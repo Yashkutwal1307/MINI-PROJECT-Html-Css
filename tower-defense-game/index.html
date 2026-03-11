@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERRA DEFENSE | Tactical Command</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="main-nav">
+        <div class="nav-logo">
+            <i data-lucide="shield-check" class="logo-icon"></i>
+            <span>TERRA DEFENSE</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" data-view="home" class="active">Home</a></li>
+            <li><a href="#" data-view="play">Play</a></li>
+            <li><a href="#" data-view="how-to-play">How to Play</a></li>
+            <li><a href="#" data-view="leaderboard">Leaderboard</a></li>
+            <li><a href="#" data-view="achievements">Achievements</a></li>
+            <li><a href="#" data-view="forum">Forum</a></li>
+        </ul>
+    </nav>
+
+    <!-- Home View -->
+    <section id="home-view" class="view active">
+        <!-- Video Background -->
+        <div class="video-background">
+            <video autoplay muted loop playsinline>
+                <source src="bg-video.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="hero-content">
+            <h1 class="glitch-text" data-text="TERRA DEFENSE">TERRA DEFENSE</h1>
+            <p class="hero-subtitle">TACTICAL COMMAND PROTOCOL</p>
+            <p class="hero-description">
+                Defend your base from incoming enemy waves by strategically placing towers.
+                Survive as long as possible and climb the global leaderboard.
+            </p>
+            <div class="hero-actions">
+                <button class="btn-tactical primary large" onclick="switchView('play')">
+                    <i data-lucide="play-circle" class="btn-icon"></i>
+                    <span>PLAY GAME</span>
+                </button>
+                <button class="btn-tactical amber large" onclick="switchView('leaderboard')">
+                    <i data-lucide="trophy" class="btn-icon"></i>
+                    <span>LEADERBOARD</span>
+                </button>
+                <button class="btn-tactical large" onclick="switchView('how-to-play')">
+                    <i data-lucide="book-open" class="btn-icon"></i>
+                    <span>HOW TO PLAY</span>
+                </button>
+            </div>
+            <div class="quick-stats-container">
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon"><i data-lucide="award"></i></div>
+                        <div class="stat-info">
+                            <span class="label">HIGHEST SCORE</span>
+                            <span id="best-score-home" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i data-lucide="layers"></i></div>
+                        <div class="stat-info">
+                            <span class="label">WAVES SURVIVED</span>
+                            <span id="best-wave-home" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i data-lucide="user-check"></i></div>
+                        <div class="stat-info">
+                            <span class="label">TOP COMMANDER</span>
+                            <span id="top-player-home" class="value">---</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Animated background elements will be handled by CSS -->
+        <div class="bg-grid-animation"></div>
+    </section>
+
+    <!-- Play View -->
+    <section id="play-view" class="view">
+        <div class="app-container">
+            <!-- Top HUD Bar -->
+            <header class="game-header">
+                <div class="hud-group">
+                    <div class="hud-box glass-hud">
+                        <span class="label">CREDITS</span>
+                        <span id="coin-count" class="value"><i data-lucide="database" class="hud-icon-small"></i>
+                            400</span>
+                    </div>
+                    <div class="hud-box glass-hud">
+                        <span class="label">WAVE</span>
+                        <span id="current-wave" class="value">1 / 30</span>
+                    </div>
+                </div>
+
+                <div class="hud-center">
+                    <div class="wave-progress-container glass-hud">
+                        <div class="wave-status">
+                            <span id="enemies-remaining">ENEMIES REMAINING: 0</span>
+                        </div>
+                        <div class="wave-progress-bar-bg">
+                            <div class="wave-progress-bar" id="wave-progress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hud-group">
+                    <div class="hud-box glass-hud">
+                        <span class="label">BASE INTEGRITY</span>
+                        <div class="health-bar-container">
+                            <div id="health-bar-fill" class="health-bar-fill"></div>
+                        </div>
+                        <span id="base-health-text" class="sub-value">100 / 100</span>
+                    </div>
+                    <div class="hud-box glass-hud">
+                        <span class="label">SCORE</span>
+                        <span id="score-display" class="value"><i data-lucide="star" class="hud-icon-small"></i>
+                            0</span>
+                    </div>
+                </div>
+
+                <div class="game-controls">
+                    <button class="icon-btn glass-btn" id="mute-btn" title="Mute"><i
+                            data-lucide="volume-2"></i></button>
+                    <button class="icon-btn glass-btn" id="pause-btn" title="Pause"><i data-lucide="pause"></i></button>
+                    <button class="icon-btn glass-btn" id="restart-btn" title="Restart"><i
+                            data-lucide="rotate-ccw"></i></button>
+                </div>
+            </header>
+
+            <div class="game-layout">
+                <!-- Difficulty Selector -->
+                <div class="difficulty-selector glass-panel">
+                    <span class="label">DIFFICULTY</span>
+                    <div class="difficulty-options">
+                        <button class="diff-btn active" data-diff="normal">NORMAL</button>
+                        <button class="diff-btn" data-diff="hard">HARD</button>
+                        <button class="diff-btn" data-diff="elite">ELITE</button>
+                    </div>
+                </div>
+
+                <!-- Left: Tower Selection Panel -->
+                <aside class="tower-panel glass-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">ARSENAL</h3>
+                        <span class="panel-subtitle">SELECT UNIT TO DEPLOY</span>
+                    </div>
+                    <div class="tower-list">
+                        <div class="tower-card" data-tower="basic" data-cost="0">
+                            <div class="tower-avatar">
+                                <img src="tower-basic.png" alt="Basic Cannon">
+                                <div class="tower-overlay"></div>
+                            </div>
+                            <div class="tower-info">
+                                <div class="tower-header">
+                                    <span class="tower-name">BASIC CANNON</span>
+                                    <span class="cost FREE">FREE</span>
+                                </div>
+                                <div class="tower-stats-grid">
+                                    <div class="stat"><i data-lucide="swords"></i> 15</div>
+                                    <div class="stat"><i data-lucide="target"></i> MED</div>
+                                    <div class="stat"><i data-lucide="zap"></i> FAST</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tower-card" data-tower="sniper" data-cost="250">
+                            <div class="tower-avatar">
+                                <img src="tower-sniper.png" alt="Sniper Tower">
+                                <div class="tower-overlay"></div>
+                            </div>
+                            <div class="tower-info">
+                                <div class="tower-header">
+                                    <span class="tower-name">SNIPER RAILGUN</span>
+                                    <span class="cost"><i data-lucide="database" class="hud-icon-tiny"></i> 250</span>
+                                </div>
+                                <div class="tower-stats-grid">
+                                    <div class="stat"><i data-lucide="swords"></i> 50</div>
+                                    <div class="stat"><i data-lucide="target"></i> LONG</div>
+                                    <div class="stat"><i data-lucide="zap"></i> SLOW</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tower-card" data-tower="rapid" data-cost="200">
+                            <div class="tower-avatar">
+                                <img src="tower-rapid.png" alt="Rapid Tower">
+                                <div class="tower-overlay"></div>
+                            </div>
+                            <div class="tower-info">
+                                <div class="tower-header">
+                                    <span class="tower-name">RAPID LASER</span>
+                                    <span class="cost"><i data-lucide="database" class="hud-icon-tiny"></i> 200</span>
+                                </div>
+                                <div class="tower-stats-grid">
+                                    <div class="stat"><i data-lucide="swords"></i> 8</div>
+                                    <div class="stat"><i data-lucide="target"></i> SHORT</div>
+                                    <div class="stat"><i data-lucide="zap"></i> V.FAST</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tower-card" data-tower="splash" data-cost="350">
+                            <div class="tower-avatar">
+                                <img src="tower_mortar_avatar.png" alt="Heavy Mortar">
+                                <div class="tower-overlay"></div>
+                            </div>
+                            <div class="tower-info">
+                                <div class="tower-header">
+                                    <span class="tower-name">HEAVY MORTAR</span>
+                                    <span class="cost"><i data-lucide="database" class="hud-icon-tiny"></i> 350</span>
+                                </div>
+                                <div class="tower-stats-grid">
+                                    <div class="stat"><i data-lucide="swords"></i> 25</div>
+                                    <div class="stat"><i data-lucide="target"></i> MED</div>
+                                    <div class="stat"><i data-lucide="zap"></i> MED</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Center: Battlefield -->
+                <main class="battlefield-area">
+                    <div class="battlefield-container">
+                        <div id="game-grid" class="game-grid">
+                            <!-- Grid cells will be generated by JS -->
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Bottom: Control Panel -->
+            <footer class="game-footer glass-panel">
+                <div class="footer-section wave-info">
+                    <div id="build-phase-msg" class="build-msg">BUILD PHASE: Place your towers before enemies arrive
+                    </div>
+                    <div class="wave-alert hidden" id="wave-alert">⚠ WAVE INCOMING</div>
+                </div>
+
+                <div class="footer-section controls">
+                    <button id="deploy-wave-btn" class="btn-tactical primary large">
+                        <i data-lucide="play" class="btn-icon"></i>
+                        <span>START WAVE</span>
+                    </button>
+                </div>
+
+                <div class="footer-section log-container">
+                    <div class="log-header">
+                        <i data-lucide="terminal" class="log-icon"></i>
+                        <span>MISSION LOG</span>
+                    </div>
+                    <div id="game-log" class="game-log">
+                        <p class="log-entry">System Initialized. Awaiting deployment...</p>
+                    </div>
+                </div>
+            </footer>
+
+            <!-- Tower Upgrade Popup -->
+            <div id="upgrade-panel" class="upgrade-popup hidden">
+                <div class="upgrade-popup-content glass-panel">
+                    <div class="upgrade-header">
+                        <div class="tower-preview">
+                            <i id="upgrade-icon" data-lucide="shield"></i>
+                        </div>
+                        <div class="tower-title">
+                            <h3 id="upgrade-name">Basic Cannon</h3>
+                            <span class="level-tag">LEVEL 1</span>
+                        </div>
+                        <button class="close-popup" onclick="closeUpgradePanel()">&times;</button>
+                    </div>
+                    <div class="upgrade-options">
+                        <button class="btn-upgrade" id="upgrade-damage">
+                            <div class="upgrade-info">
+                                <span class="action">Upgrade Damage</span>
+                                <span class="benefit">+10 Damage</span>
+                            </div>
+                            <span class="upgrade-cost">Cost: 50</span>
+                        </button>
+                        <button class="btn-upgrade" id="upgrade-range">
+                            <div class="upgrade-info">
+                                <span class="action">Upgrade Range</span>
+                                <span class="benefit">+1 Range</span>
+                            </div>
+                            <span class="upgrade-cost">Cost: 40</span>
+                        </button>
+                        <button class="btn-sell" id="sell-tower">
+                            <span class="action">Sell Tower</span>
+                            <span class="refund-amount">Refund: 50</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leaderboard View -->
+    <section id="leaderboard-view" class="view">
+        <div class="content-container">
+            <h2 class="view-title"><i data-lucide="trophy" class="header-icon"></i> GLOBAL LEADERBOARD</h2>
+            <div class="leaderboard-table-container">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                            <th>Wave</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- Data populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements View -->
+    <section id="achievements-view" class="view">
+        <div class="content-container">
+            <div class="achievements-header">
+                <h2 class="view-title"><i data-lucide="award" class="header-icon"></i> COMMANDER ACHIEVEMENTS</h2>
+                <div class="rank-display glass-panel">
+                    <span class="rank-label">CURRENT RANK</span>
+                    <div class="rank-badge" id="current-rank-badge">
+                        <i data-lucide="shield" id="rank-icon"></i>
+                        <span id="current-rank-name">BRONZE DEFENDER</span>
+                    </div>
+                    <div class="rank-progress-container">
+                        <div class="rank-progress-bar" id="rank-progress"></div>
+                    </div>
+                    <span class="rank-next" id="next-rank-info">Next Rank: Silver Defender (500 Score)</span>
+                </div>
+            </div>
+
+            <div class="achievements-grid" id="achievements-grid">
+                <!-- Achievements populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Forum View -->
+    <section id="forum-view" class="view">
+        <div class="content-container">
+            <h2 class="view-title"><i data-lucide="message-square" class="header-icon"></i> COMMANDER'S FORUM</h2>
+            <div class="forum-container">
+                <div class="post-form">
+                    <input type="text" id="forum-name" placeholder="Your Name">
+                    <textarea id="forum-message" placeholder="Share your strategy or ask a question..."></textarea>
+                    <button class="btn-tactical primary" onclick="postToForum()">POST MESSAGE</button>
+                </div>
+                <div id="forum-posts" class="forum-posts">
+                    <!-- Posts populated by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Play View -->
+    <section id="how-to-play-view" class="view">
+        <div class="handbook-container">
+            <div class="handbook-header">
+                <div class="header-accent"></div>
+                <h2 class="view-title"><i data-lucide="book-open" class="header-icon"></i> COMMANDER'S HANDBOOK</h2>
+                <p class="handbook-subtitle">TACTICAL OPERATIONS PROTOCOL v2.0</p>
+            </div>
+
+            <div class="handbook-grid">
+                <!-- Phase 1: Deployment -->
+                <div class="phase-section">
+                    <div class="phase-header">
+                        <span class="phase-tag">PHASE 01</span>
+                        <h3 class="phase-title">DEPLOYMENT</h3>
+                    </div>
+                    <div class="phase-content">
+                        <div class="handbook-card">
+                            <div class="card-num">01</div>
+                            <div class="card-icon"><i data-lucide="play-circle"></i></div>
+                            <div class="card-text">
+                                <h4>Initialize Mission</h4>
+                                <p>Click <strong>Play Game</strong> to enter the tactical theater and begin your
+                                    command.</p>
+                            </div>
+                        </div>
+                        <div class="handbook-card">
+                            <div class="card-num">02</div>
+                            <div class="card-icon"><i data-lucide="layout-grid"></i></div>
+                            <div class="card-text">
+                                <h4>Fortify Position</h4>
+                                <p>Enter the <strong>Build Phase</strong>. Select towers and deploy them on the grid to
+                                    create a lethal kill zone.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: Engagement -->
+                <div class="phase-section">
+                    <div class="phase-header">
+                        <span class="phase-tag">PHASE 02</span>
+                        <h3 class="phase-title">ENGAGEMENT</h3>
+                    </div>
+                    <div class="phase-content">
+                        <div class="handbook-card">
+                            <div class="card-num">03</div>
+                            <div class="card-icon"><i data-lucide="shield-alert"></i></div>
+                            <div class="card-text">
+                                <h4>Neutralize Hostiles</h4>
+                                <p>Enemies will advance from the portal. Towers automatically engage targets within
+                                    their <strong>Tactical Range</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="handbook-card">
+                            <div class="card-num">04</div>
+                            <div class="card-icon"><i data-lucide="database"></i></div>
+                            <div class="card-text">
+                                <h4>Resource Acquisition</h4>
+                                <p>Neutralizing hostiles yields <strong>Credits</strong>. Reinvest these into your
+                                    defense network immediately.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Logistics -->
+                <div class="phase-section">
+                    <div class="phase-header">
+                        <span class="phase-tag">PHASE 03</span>
+                        <h3 class="phase-title">LOGISTICS</h3>
+                    </div>
+                    <div class="phase-content">
+                        <div class="handbook-card">
+                            <div class="card-num">05</div>
+                            <div class="card-icon"><i data-lucide="trending-up"></i></div>
+                            <div class="card-text">
+                                <h4>System Upgrades</h4>
+                                <p>Enhance tower <strong>Damage</strong> and <strong>Range</strong>. Adapt your strategy
+                                    as enemy resistance intensifies.</p>
+                            </div>
+                        </div>
+                        <div class="handbook-card">
+                            <div class="card-num">06</div>
+                            <div class="card-icon"><i data-lucide="swords"></i></div>
+                            <div class="card-text">
+                                <h4>Combat Endurance</h4>
+                                <p>Survive increasingly lethal waves. Watch for <strong>Heavy Units</strong> and
+                                    <strong>Boss Entities</strong> in later stages.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Objectives -->
+                <div class="phase-section">
+                    <div class="phase-header">
+                        <span class="phase-tag">PHASE 04</span>
+                        <h3 class="phase-title">OBJECTIVES</h3>
+                    </div>
+                    <div class="phase-content">
+                        <div class="handbook-card">
+                            <div class="card-num">07</div>
+                            <div class="card-icon"><i data-lucide="heart-pulse"></i></div>
+                            <div class="card-text">
+                                <h4>Base Integrity</h4>
+                                <p>Prevent any hostile from reaching the <strong>Command Core</strong>. Loss of
+                                    integrity results in mission failure.</p>
+                            </div>
+                        </div>
+                        <div class="handbook-card">
+                            <div class="card-num">08</div>
+                            <div class="card-icon"><i data-lucide="award"></i></div>
+                            <div class="card-text">
+                                <h4>Command Ranking</h4>
+                                <p>Maximize your score through efficiency and survival. Secure your place on the
+                                    <strong>Global Leaderboard</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="handbook-footer">
+                <div class="footer-accent"></div>
+                <button class="btn-tactical primary large" onclick="switchView('play')">
+                    <i data-lucide="zap" class="btn-icon"></i>
+                    <span>AUTHORIZE DEPLOYMENT</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+
+    <div id="victory-overlay" class="game-overlay hidden">
+        <div class="overlay-content">
+            <h2 class="success-text">WAVE COMPLETE!</h2>
+            <div class="wave-stats">
+                <p>Enemies Defeated: <span id="victory-enemies">0</span></p>
+                <p>Coins Earned: <span id="victory-coins">0</span></p>
+                <p>Score Gained: <span id="victory-score-gain">0</span></p>
+            </div>
+            <button id="next-wave-btn" class="btn-tactical primary">NEXT WAVE</button>
+        </div>
+    </div>
+
+    <div id="defeat-overlay" class="game-overlay hidden">
+        <div class="overlay-content">
+            <h2 class="fail-text">GAME OVER</h2>
+            <div class="final-stats">
+                <p>Final Score: <span id="defeat-score">0</span></p>
+                <p>Waves Survived: <span id="defeat-waves">0</span></p>
+            </div>
+            <div class="save-score-form">
+                <input type="text" id="player-name" placeholder="Enter Commander Name">
+                <button id="save-score-btn" class="btn-tactical primary">SAVE SCORE</button>
+            </div>
+            <button id="retry-btn" class="btn-tactical amber">RESTART MISSION</button>
+        </div>
+    </div>
+
+    <div id="boss-warning" class="boss-warning hidden">
+        <div class="warning-text">⚠ BOSS WAVE INCOMING ⚠</div>
+    </div>
+
+    <div id="achievement-notification" class="achievement-notification hidden">
+        <div class="notif-icon">
+            <i data-lucide="award"></i>
+        </div>
+        <div class="notif-content">
+            <div class="notif-title">ACHIEVEMENT UNLOCKED!</div>
+            <div class="notif-name" id="notif-achievement-name">First Defense</div>
+            <div class="notif-desc" id="notif-achievement-desc">Survive your first enemy wave</div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Global error catcher — shows JS errors in the Mission Log
+        window.onerror = function (msg, src, line, col, err) {
+            const log = document.getElementById('game-log');
+            if (log) {
+                const entry = document.createElement('p');
+                entry.className = 'log-entry';
+                entry.style.color = '#ff4444';
+                entry.textContent = `[JS ERROR] ${msg} (line ${line})`;
+                log.prepend(entry);
+            }
+            console.error('JS Error:', msg, 'at', src, line, col, err);
+        };
+    </script>
+</body>
+
+</html>
